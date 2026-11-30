@@ -1,0 +1,279 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="G2O Validação, início">
+      <span class="brand-mark" aria-hidden="true">G2</span>
+      <span class="brand-name">G2O <span>VALÍDA</span></span>
+    </a>
+    <div class="privacy-indicator">
+      <span class="privacy-dot" aria-hidden="true"></span>
+      <span>Processamento local</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-heading" aria-labelledby="page-title">
+      <p class="eyebrow">CONFERÊNCIA MENSAL</p>
+      <h1 id="page-title">Ponto e folha,<br /><span>em sintonia.</span></h1>
+      <p class="intro">
+        Compare os lançamentos dos dois arquivos e encontre diferenças antes
+        de fechar a folha.
+      </p>
+    </section>
+
+    <section class="workspace" aria-label="Importação e validação">
+      <div class="section-heading">
+        <div>
+          <span class="step-index">01</span>
+          <h2>Adicione os arquivos</h2>
+        </div>
+        <p>As planilhas são lidas somente neste navegador.</p>
+      </div>
+
+      <div class="upload-grid">
+        <article class="upload-card">
+          <div class="card-topline">
+            <span class="file-kind">ARQUIVO 01</span>
+            <span class="file-type">.XLSX</span>
+          </div>
+          <div class="file-icon folha-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7 3.75h7l4.25 4.3v12.2H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" />
+              <path d="M14 4v4.5h4.25M8.25 12h6.5m-6.5 3.5h6.5m-6.5 3.5h6.5" />
+            </svg>
+          </div>
+          <h3>Folha de pagamento</h3>
+          <p class="upload-hint">Selecione o arquivo de lançamentos da folha.</p>
+
+          <label
+            class="dropzone"
+            [class.has-file]="!!folhaFile()"
+            (dragover)="onDragOver($event)"
+            (drop)="onDrop($event, 'folha')"
+          >
+            <input
+              #folhaInput
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              aria-label="Selecionar arquivo da folha de pagamento"
+              (change)="onFileSelected($event, 'folha')"
+            />
+            @if (folhaFile(); as file) {
+              <span class="selected-file">
+                <span class="selected-file-name">{{ file.name }}</span>
+                <span class="selected-file-size">{{ formatFileSize(file) }}</span>
+              </span>
+              <button
+                type="button"
+                class="change-file"
+                (click)="folhaInput.click(); $event.preventDefault(); $event.stopPropagation()"
+              >
+                Trocar arquivo
+              </button>
+            } @else {
+              <span class="drop-title">Arraste sua planilha até aqui</span>
+              <span class="drop-separator">ou</span>
+              <button
+                type="button"
+                class="browse-button"
+                (click)="folhaInput.click(); $event.preventDefault(); $event.stopPropagation()"
+              >
+                Procurar arquivo
+              </button>
+              <span class="drop-format">Apenas arquivos .xlsx</span>
+            }
+          </label>
+        </article>
+
+        <article class="upload-card">
+          <div class="card-topline">
+            <span class="file-kind">ARQUIVO 02</span>
+            <span class="file-type">.XLSX</span>
+          </div>
+          <div class="file-icon ponto-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7v5l3.25 2M12 2v2m10 8h-2M4 12H2m10 10v-2" />
+            </svg>
+          </div>
+          <h3>Espelho de ponto</h3>
+          <p class="upload-hint">Selecione o arquivo com os dados do ponto.</p>
+
+          <label
+            class="dropzone"
+            [class.has-file]="!!pontoFile()"
+            (dragover)="onDragOver($event)"
+            (drop)="onDrop($event, 'ponto')"
+          >
+            <input
+              #pontoInput
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              aria-label="Selecionar arquivo do espelho de ponto"
+              (change)="onFileSelected($event, 'ponto')"
+            />
+            @if (pontoFile(); as file) {
+              <span class="selected-file">
+                <span class="selected-file-name">{{ file.name }}</span>
+                <span class="selected-file-size">{{ formatFileSize(file) }}</span>
+              </span>
+              <button
+                type="button"
+                class="change-file"
+                (click)="pontoInput.click(); $event.preventDefault(); $event.stopPropagation()"
+              >
+                Trocar arquivo
+              </button>
+            } @else {
+              <span class="drop-title">Arraste sua planilha até aqui</span>
+              <span class="drop-separator">ou</span>
+              <button
+                type="button"
+                class="browse-button"
+                (click)="pontoInput.click(); $event.preventDefault(); $event.stopPropagation()"
+              >
+                Procurar arquivo
+              </button>
+              <span class="drop-format">Apenas arquivos .xlsx</span>
+            }
+          </label>
+        </article>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="notice notice-error" role="alert">
+          <span class="notice-symbol" aria-hidden="true">!</span>
+          <p>{{ errorMessage() }}</p>
+        </div>
+      }
+
+      <div class="action-row">
+        <p class="memory-note">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="4" y="8.5" width="12" height="8" rx="1.5" />
+            <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5m-3.5 3v2" />
+          </svg>
+          Seus arquivos não são enviados nem armazenados.
+        </p>
+        <div class="action-buttons">
+          <button
+            type="button"
+            class="clear-button"
+            [disabled]="isValidating()"
+            (click)="clear()"
+          >
+            Limpar
+          </button>
+          <button
+            type="button"
+            class="validate-button"
+            [disabled]="!canValidate()"
+            (click)="validate()"
+          >
+            @if (isValidating()) {
+              <span class="spinner" aria-hidden="true"></span>
+              Validando arquivos...
+            } @else {
+              Validar arquivos
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" />
+              </svg>
+            }
+          </button>
+        </div>
+      </div>
+    </section>
+
+    @if (report(); as result) {
+      <section
+        #resultsSection
+        class="results"
+        aria-labelledby="results-title"
+        aria-live="polite"
+      >
+        <div class="section-heading results-heading">
+          <div>
+            <span class="step-index">02</span>
+            <h2 id="results-title">Resultado da validação</h2>
+          </div>
+          <span
+            class="result-badge"
+            [class.result-badge-success]="result.inconsistencies.length === 0"
+            [class.result-badge-warning]="result.inconsistencies.length > 0"
+          >
+            <span class="badge-dot" aria-hidden="true"></span>
+            {{ result.inconsistencies.length === 0 ? 'Sem inconsistências' : 'Requer atenção' }}
+          </span>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <span class="summary-label">MATRÍCULAS NA FOLHA</span>
+            <strong>{{ result.folhaEmployeeCount }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">MATRÍCULAS NO PONTO</span>
+            <strong>{{ result.pontoEmployeeCount }}</strong>
+          </div>
+          <div class="summary-card" [class.summary-alert]="issueCount() > 0">
+            <span class="summary-label">DIVERGÊNCIAS</span>
+            <strong>{{ issueCount() }}</strong>
+          </div>
+        </div>
+
+        @if (result.inconsistencies.length > 0) {
+          <div class="report-card">
+            <div class="report-card-heading">
+              <div>
+                <span class="report-kicker">RELATÓRIO</span>
+                <h3>Inconsistências encontradas</h3>
+              </div>
+              <button type="button" class="copy-button" (click)="copyReport()">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="7" y="6" width="9" height="11" rx="1.5" />
+                  <path d="M12.5 6V4.5A1.5 1.5 0 0 0 11 3H5.5A1.5 1.5 0 0 0 4 4.5v8A1.5 1.5 0 0 0 5.5 14H7" />
+                </svg>
+                {{ copied() ? 'Copiado' : 'Copiar relatório' }}
+              </button>
+            </div>
+            <div class="report-list">
+              @for (item of result.inconsistencies; track item.matricula) {
+                <article class="report-entry">
+                  <div class="employee-heading">
+                    <span class="employee-number">Matrícula {{ item.matricula }}</span>
+                    <span class="employee-name">{{ item.nome || 'Nome não informado' }}</span>
+                  </div>
+                  <ul>
+                    @for (issue of item.items; track $index) {
+                      <li>{{ issue }}</li>
+                    }
+                  </ul>
+                </article>
+              }
+            </div>
+            <details class="plain-report">
+              <summary>Ver relatório em texto</summary>
+              <pre>{{ reportText() }}</pre>
+            </details>
+          </div>
+        } @else {
+          <div class="success-card">
+            <span class="success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="m6 12.5 4 4L18.5 8" />
+              </svg>
+            </span>
+            <div>
+              <h3>Tudo certo por aqui</h3>
+              <p>Não encontramos divergências nos campos comparados.</p>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </main>
+
+  <footer class="footer">
+    <span>G2O <span class="footer-divider">/</span> Validação de ponto e folha</span>
+    <span>Seus dados permanecem no seu dispositivo.</span>
+  </footer>
+</div>
